@@ -14,10 +14,13 @@ import type { Context } from '@deepseek-ai/cordis'
 import z from '@deepseek-ai/schemastery'
 import { z as zod } from 'zod'
 import type {} from '@deepseek-ai/dsh-agent'
+import type { TextBlock } from '@deepseek-ai/dsh-llm'
 import type {} from '@deepseek-ai/dsh-web-app'
 import type { SessionEvent } from '@deepseek-ai/dsh-session'
 import type {} from '@deepseek-ai/dsh-session-projection'
 import type { AssembleContext } from '@deepseek-ai/dsh-system-prompt'
+import type {} from '@deepseek-ai/dsh-exec-host-policy'
+import type {} from '@deepseek-ai/dsh-working-directory'
 
 /** Stable Cordis plugin name. */
 export const name = 'harness-dev-context'
@@ -161,19 +164,31 @@ function legacyParagraph(prompt: string, { prefix, suffix }: { prefix: string; s
   return paragraph.includes('\n') ? null : paragraph
 }
 
-/**
- * Fold one committed event into the admitted paragraphs. Like the loop's own
- * prompt-version reading, only a single nonempty text block is a prompt
- * version; an emptied or other version keeps the previous state, because a
- * series consolidation can log only the emptied later version.
- */
+/** Preserve legacy paragraphs until that section explicitly changes or retires. */
 function foldLegacyPrompt(state: LegacyPrompt, event: SessionEvent): LegacyPrompt {
   if (event.type !== 'system/message') return state
-  const { content } = event.data.message
-  const [block] = content
-  if (content.length !== 1 || block?.type !== 'text' || block.text === '') return state
-  const source = legacyParagraphOf(block.text, LEGACY_SOURCES)
-  const web = legacyParagraphOf(block.text, LEGACY_WEB_SURFACES)
+  const { content, source: metadata } = event.data.message
+  if (metadata.sections === undefined) {
+    const text = content.flatMap(block => block.type === 'text' ? [block.text] : []).join('')
+    if (text === '') return state
+    const source = legacyParagraphOf(text, LEGACY_SOURCES)
+    const web = legacyParagraphOf(text, LEGACY_WEB_SURFACES)
+    return source === state.source && web === state.web ? state : { source, web }
+  }
+
+  let source = metadata.reset === true ? null : state.source
+  let web = metadata.reset === true ? null : state.web
+  for (const section of metadata.sections) {
+    if (section.name !== HARNESS_SOURCE && section.name !== WEB_SURFACE) continue
+    if (section.state === 'retired') {
+      if (section.name === HARNESS_SOURCE) source = null
+      else web = null
+      continue
+    }
+    const text = (content[section.contentIndex] as TextBlock).text
+    if (section.name === HARNESS_SOURCE) source = legacyParagraphOf(text, LEGACY_SOURCES)
+    else web = legacyParagraphOf(text, LEGACY_WEB_SURFACES)
+  }
   return source === state.source && web === state.web ? state : { source, web }
 }
 
@@ -181,7 +196,10 @@ const ADMITS_NOTHING: LegacyPrompt = { source: null, web: null }
 
 /**
  * Register the two sections, their runtime-context values, and the
- * projection that keeps a Session's admitted paragraphs.
+ * projection that keeps a Session's admitted paragraphs. An Agent whose only
+ * machine is a selected execution host, because `ctx.execHostPolicy` reports
+ * that the model cannot switch hosts, receives neither value: both name this
+ * machine.
  * @param ctx - plugin context with every {@link inject} service.
  * @param config - validated {@link Config}.
  * @returns after the projection reader and prompt registrations are ready.
@@ -189,7 +207,7 @@ const ADMITS_NOTHING: LegacyPrompt = { source: null, web: null }
 export async function apply(ctx: Context, config: Config): Promise<void> {
   const legacyPromptProjectionHandle = await ctx.sessionProjections.register({
     key: LEGACY_PROMPT,
-    stateVersion: 1,
+    stateVersion: 2,
     stateSchema: legacyPromptSchema,
     init: () => ADMITS_NOTHING,
     apply: foldLegacyPrompt,
@@ -198,28 +216,42 @@ export async function apply(ctx: Context, config: Config): Promise<void> {
     const session = context.agent?.session
     return session === undefined ? ADMITS_NOTHING : legacyPromptProjectionHandle.stateOf(session)
   }
+  // The checkout and the Web GUI are on this machine, which an Agent whose only machine is a selected execution host
+  // does not reach.
+  const onThisMachine = ({ agent }: AssembleContext): boolean => {
+    if (agent === undefined || ctx.get('execHostPolicy')?.canSwitchHosts(agent.session) !== false) return true
+    return ctx.get('workingDirectory')?.host(agent.session) === undefined
+  }
   ctx.systemPrompt.section({
     name: HARNESS_SOURCE,
     order: ctx.systemPrompt.getSectionOrder('HARNESS_SOURCE'),
     interpolate: false,
     text: context => admitted(context).source ?? harnessSourcePrompt(config),
+    retirement: 'The harness-development instructions no longer apply.',
   })
   ctx.systemPrompt.context({
     name: HARNESS_SOURCE,
     order: ctx.systemPrompt.getContextOrder('HARNESS_SOURCE'),
     interpolate: false,
-    text: `Current ${config.productName} implementation checkout: ${JSON.stringify(SOURCE_ROOT)}.`,
+    text: (context) => {
+      if (!onThisMachine(context)) return ''
+      return `Current ${config.productName} implementation checkout: ${JSON.stringify(SOURCE_ROOT)}.`
+    },
   })
   ctx.systemPrompt.section({
     name: WEB_SURFACE,
     order: ctx.systemPrompt.getSectionOrder('WEB_SURFACE'),
     interpolate: false,
     text: context => admitted(context).web ?? webSurfacePrompt(config),
+    retirement: 'The Web-client development instructions no longer apply.',
   })
   ctx.systemPrompt.context({
     name: WEB_SURFACE,
     order: ctx.systemPrompt.getContextOrder('WEB_SURFACE'),
     interpolate: false,
-    text: () => `Current ${config.productName} Web GUI URL: ${JSON.stringify(ctx.webApp.getAdvertisedUrl())}.`,
+    text: (context) => {
+      if (!onThisMachine(context)) return ''
+      return `Current ${config.productName} Web GUI URL: ${JSON.stringify(ctx.webApp.getAdvertisedUrl())}.`
+    },
   })
 }

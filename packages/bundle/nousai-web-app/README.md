@@ -9,7 +9,7 @@ English | [中文](README.zh.md)
 
 ## Summary
 
-A web profile gains the NousAI product identity from this layer: the NousAI shell dist (page title, favicon, PWA manifest, boot-page wordmark, and brand marks) plus a model-facing persona that names the NousAI Harness, with no fork of any UI plugin. No shipped profile includes it; one `dsh plugin` command adds it over the stock `web` profile and removes it. The dist comes from `pnpm run build:web:nousai`; without it the composition boots and the GUI serves 404s. Vendor branding stays untouched: the DeepSeek provider name, `DEEPSEEK_API_KEY`, endpoints, and model names describe the model vendor, not the product.
+A web profile gains the NousAI product identity from this layer: the NousAI shell dist (page title, favicon, PWA manifest, and boot-page wordmark), the NousAI brand marks, and a model-facing persona that names the NousAI Harness, with no fork of any UI plugin. No shipped profile includes it; one `dsh plugin` command adds it over the stock `web` profile and removes it. The dist comes from `pnpm run build:web:nousai`; without it the composition boots and the GUI serves 404s. Vendor branding stays untouched: the DeepSeek provider name, `DEEPSEEK_API_KEY`, endpoints, and model names describe the model vendor, not the product.
 
 ## Table of Contents
 
@@ -99,7 +99,7 @@ The persona prefix sits at the system prompt's head; the source and Web sections
 These are current constraints of the rebrand layer, not a task backlog.
 
 - **An unbuilt NousAI dist is a request-time 404, not a boot failure** — the resolver anchors on the `@deepseek-ai/dsh-web-frontend-nousai` manifest without checking the dist, so the composition boots and the page 404s until `pnpm run build:web:nousai` runs; there is no source-serving fallback and no fallback to the stock dist.
-- **Placeholder brand art** — the NousAI marks in `apps/web-nousai/src/brand/` draw the wordmark letterforms with SVG text in the page font; final brand art should ship path letterforms.
+- **Placeholder brand art** — the NousAI marks in `packages/client/ui-nousai-brand/src/client/` draw the wordmark letterforms with SVG text in the page font; final brand art should ship path letterforms.
 - **No keyless web-snapshot scenario for this composition yet** — the assembled NousAI GUI is verified by unit specs and a manual composed boot; adding an `apps/web` snapshot scenario that layers this bundle is deferred.
 
 <a id="dev-note"></a>

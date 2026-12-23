@@ -12,13 +12,13 @@ Actions 缓存作用域会放大这一故障。`wine-apt-cache` 与 `serial-linu
 
 ## Decision
 
-每个 push 触发的工作流以 `branches: [main]` 触发，`ci-master.yml` 中的四个 job 守卫以 `refs/heads/main` 比较 `github.ref`。
+每个 push 触发的工作流以 `branches: [main]` 触发，`ci-master.yml` 及其调用的工作流（`ci.yml`、`ci-windows.yml`、`ci-python.yml`）中的 job 守卫以 `refs/heads/main` 比较 `github.ref`。`ci-standby.yml` 保留上游的 `refs/heads/master` 守卫：其定时演练需要上游的自托管 runner 池，因此在本 fork 上会跳过。
 
 触发器改动与重命名分两步落地。在 `main` 成为默认分支之前，七个触发器同时列出两个分支名，三个守卫也同时接受两者，从而让这两件事彼此独立：无论以何种顺序发生，push 通道始终覆盖当时的默认分支，不存在任何无人运行的窗口。切换完成后，`master` 即从触发器与守卫中移除。
 
 原本把 `master` 称作该分支的注释，现在改称默认分支——分支名从来不是起作用的事实，缓存作用域、合并节奏与待命演练频率，跟随的都是当时的默认分支。
 
-以上游自有输入行事的 job 仅在上游运行，由 `github.repository == 'deepseek-harness/deepseek-harness'` 守卫：issue lifecycle 与 issue policy 自动化、Cloudflare Pages 预览（上游的部署密钥）、加权批准状态发布器（上游的评审者权重）。release 工作流中的自托管 `runs-on` 表达式本已带该守卫，并在守卫之后保留上游的 `refs/heads/master` 字面量。在本 fork 上这些 job 会跳过，而不是失败或发布一个永远无法满足的状态。
+以上游自有输入行事的 job 仅在上游运行，由 `github.repository == 'deepseek-harness/deepseek-harness'` 守卫：issue lifecycle 与 issue policy 自动化、Cloudflare Pages 预览（上游的部署密钥）、加权批准委派 job（上游的批准 App 与评审者权重）、review workbench（上游的 App 与试点 pull request）、插件兼容性分析与发布（上游组织的 check action 与 runner），以及按上游评审策略关闭不活跃 pull request 的过期提醒。release 工作流中的自托管 `runs-on` 表达式本已带该守卫，并在守卫之后保留上游的 `refs/heads/master` 字面量。在本 fork 上这些 job 会跳过，而不是失败或发布一个永远无法满足的状态。
 
 ## Alternatives considered
 

@@ -31,6 +31,8 @@ permissions:
   issues: write
 
 env:
+  # Experimental TypeScript compiler switch (docs/development.md#typescript-project-layout).
+  DSH_EXPERIMENTAL_TYPESCRIPT_COMPILER: ${{ vars.DSH_EXPERIMENTAL_TYPESCRIPT_COMPILER }}
   UPSTREAM_URL: https://github.com/deepseek-ai/deepseek-harness.git
   UPSTREAM_BRANCH: master
   SYNC_BRANCH: sync/master-to-main

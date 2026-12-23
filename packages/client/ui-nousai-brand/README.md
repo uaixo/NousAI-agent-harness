@@ -29,7 +29,7 @@ The common path is the [`dsh-nousai-web-app`](../../bundle/nousai-web-app/README
 
 ### When to choose it
 
-Mount it whenever the composition serves the NousAI frontend build: that build aliases `ui-primitives` to the NousAI brand module, and this plugin is what places those marks into the brand slots and clears the DeepSeek first-run notice. Skip it in stock compositions — the DeepSeek branding there is intentional, and these occupants would brand the GUI as NousAI.
+Mount it whenever the composition serves the NousAI frontend build: that build supplies the NousAI page identity, and this plugin places the NousAI marks into the brand slots and clears the DeepSeek first-run notice. Skip it in stock compositions — the DeepSeek branding there is intentional, and these occupants would brand the GUI as NousAI.
 
 ### Minimal configuration
 
@@ -48,14 +48,15 @@ The package takes no configuration. It mounts as a plain browser roster row (the
 <details>
 <summary>Implementation internals — click to expand</summary>
 
-The browser half registers three brand-slot occupants — `sidebar.brand.mark`, `sidebar.brand.name`, and `conversation.hero.brand.mark` — rendering the NousAI marks imported from `ui-primitives`, which the NousAI build serves as the NousAI brand module, so the slot occupants and every direct consumer stay one artwork. The hero occupant is load-bearing: `ui-brand-official` fills the two sidebar slots and the `conversation.hero.frame` whale layer but leaves `conversation.hero.brand.mark` to its fallback, so without this occupant the hero would render `ui-conversation`'s own animated DeepSeek fish. It also shadows the stock `settings.onboarding` cell id `welcome-notice` (registered by [`ui-settings-models`](../ui-settings-models/README.md) at the default priority) with a step at priority −1 that completes immediately and renders nothing. All registrations dispose with the fiber.
+The browser half registers three brand-slot occupants — `sidebar.brand.mark`, `sidebar.brand.name`, and `conversation.hero.brand.mark` — rendering the NousAI marks this package owns. The stock `FishLogo` and `BrandWordmark` in `ui-primitives` are unchanged, so a component that renders them directly instead of through a brand slot shows the DeepSeek artwork. The hero occupant is load-bearing: `ui-brand-official` fills the two sidebar slots and the `conversation.hero.frame` whale layer but leaves `conversation.hero.brand.mark` to its fallback, so without this occupant the hero would render `ui-conversation`'s own animated DeepSeek fish. It also shadows the stock `settings.onboarding` cell id `welcome-notice` (registered by [`ui-settings-models`](../ui-settings-models/README.md) at the default priority) with a step at priority −1 that completes immediately and renders nothing. All registrations dispose with the fiber.
 
 ### Source map
 
 | File | Role |
 |---|---|
 | [`src/client/index.ts`](src/client/index.ts) | Browser entry: brand-slot occupants and the onboarding shadow |
-| [`src/client/Brand.tsx`](src/client/Brand.tsx) | The mark and wordmark occupants over the `ui-primitives` brand module |
+| [`src/client/Brand.tsx`](src/client/Brand.tsx) | The mark and name slot occupants |
+| [`src/client/NousAiLogo.tsx`](src/client/NousAiLogo.tsx), [`src/client/NousAiWordmark.tsx`](src/client/NousAiWordmark.tsx) | The NousAI artwork, with the stock marks' dimensions |
 | [`src/client/NousAiWelcomeSkip.tsx`](src/client/NousAiWelcomeSkip.tsx) | The immediately-completing onboarding step |
 | [`src/index.ts`](src/index.ts) | Node half: empty roster entry |
 | — | No runtime invariant companion is published: the brand-slot occupants and the onboarding cell are registry-disposed with the fiber, and this package holds no mutable state of its own to audit |
@@ -91,6 +92,7 @@ None; this package neither assembles nor sends a provider request.
 <a id="known-limitations-and-deferred-work"></a>
 
 - **The notice is suppressed, not rewritten** — a NousAI-authored welcome notice (own copy, own acknowledgement namespace) can replace the skip step later; today the deployment simply has no first-run notice.
+- **Marks outside the brand slots stay stock** — the sidebar shows the DeepSeek fish until this row registers, and the experimental LiveShare viewer page renders the stock fish directly.
 
 <a id="dev-note"></a>
 ### Dev Note

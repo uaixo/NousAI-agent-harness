@@ -9,7 +9,7 @@ kind: "package-bundle"
 
 ## 概述
 
-Web profile 从本层获得 NousAI 产品身份：NousAI 外壳 dist（页面标题、favicon、PWA manifest、启动页字标与品牌标识），加上点名 NousAI Harness 的模型可见角色设定，且不 fork 任何 UI 插件。没有内置 profile 包含它；一条 `dsh plugin` 命令即可将其叠加到原生 `web` profile 之上，也可将其移除。dist 由 `pnpm run build:web:nousai` 产出；缺少它组合照常启动，GUI 返回 404。供应商品牌保持不动：DeepSeek 提供方名称、`DEEPSEEK_API_KEY`、端点与模型名描述的是模型供应商而非产品。
+Web profile 从本层获得 NousAI 产品身份：NousAI 外壳 dist（页面标题、favicon、PWA manifest 与启动页字标）、NousAI 品牌标识，以及点名 NousAI Harness 的模型可见角色设定，且不 fork 任何 UI 插件。没有内置 profile 包含它；一条 `dsh plugin` 命令即可将其叠加到原生 `web` profile 之上，也可将其移除。dist 由 `pnpm run build:web:nousai` 产出；缺少它组合照常启动，GUI 返回 404。供应商品牌保持不动：DeepSeek 提供方名称、`DEEPSEEK_API_KEY`、端点与模型名描述的是模型供应商而非产品。
 
 ## 目录
 
@@ -99,7 +99,7 @@ GUI 提供 NousAI 外壳：页面外观、启动页字标、以及侧边栏与�
 以下是换牌层当前的约束，不是任务清单。
 
 - **未构建的 NousAI dist 表现为请求时 404，而非启动失败**——解析器锚定 `@deepseek-ai/dsh-web-frontend-nousai` 的 manifest 而不检查 dist，组合照常启动，页面在 `pnpm run build:web:nousai` 运行之前按请求返回 404；没有源码直出回退，也不会回退到原 dist。
-- **品牌图形为占位稿**——`apps/web-nousai/src/brand/` 中的 NousAI 标识用 SVG text 以页面字体绘制字标字形；正式品牌资产应改为路径字形。
+- **品牌图形为占位稿**——`packages/client/ui-nousai-brand/src/client/` 中的 NousAI 标识用 SVG text 以页面字体绘制字标字形；正式品牌资产应改为路径字形。
 - **该组合尚无免密钥 web 快照场景**——组装后的 NousAI GUI 目前由单元用例与手动组合启动验证；在 `apps/web` 快照场景中叠加本 bundle 的工作暂缓。
 
 <a id="dev-note"></a>

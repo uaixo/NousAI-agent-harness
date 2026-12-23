@@ -1,7 +1,7 @@
 {
   "name": "@deepseek-ai/dsh-web-frontend-nousai",
-  "description": "NousAI-branded web application entry: the apps/web shell rebuilt with NousAI page identity and NousAI brand marks served as the ui-primitives platform module; dist/ served by the dsh-nousai-web-app bundle",
-  "version": "0.2.2-rc.3",
+  "description": "NousAI-branded web application entry: the apps/web shell rebuilt with NousAI page identity; dist/ served by the dsh-nousai-web-app bundle",
+  "version": "0.4.0-alpha.1",
   "publishConfig": {
     "access": "public"
   },
@@ -25,12 +25,9 @@
   },
   "license": "MIT",
   "dependencies": {
-    "@deepseek-ai/dsh-client-web": "workspace:*",
-    "react": "^18.2.0",
-    "react-dom": "^18.2.0"
+    "@deepseek-ai/dsh-client-web": "workspace:*"
   },
   "devDependencies": {
-    "@deepseek-ai/dsh-client-ui-primitives": "workspace:*",
     "@types/node": "^22.20.1",
     "typescript": "^6.0.3",
     "vite": "^6.4.3"

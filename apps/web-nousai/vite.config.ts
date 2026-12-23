@@ -1,12 +1,11 @@
-// NousAI shell build: the stock apps/web build config with three deltas —
+// NousAI shell build: the stock apps/web build config with two deltas —
 // (1) this directory is the root, so the NousAI index.html and public assets
-// (favicon, PWA manifest) ship; (2) the ui-primitives platform module resolves
-// to the NousAI brand module, so every plugin bundle renders the NousAI marks;
-// (3) the kernel boot/failure page's wordmark text is swapped (it is a literal
-// in boot-page.ts, deliberately outside every plugin seam — see that file's
-// shell self-sufficiency note). Everything else (vendor chunking, platform
-// aliases, loader browserization) is the stock config, imported so the two
-// builds cannot drift.
+// (favicon, PWA manifest) ship; (2) the kernel boot/failure page's wordmark
+// text is swapped (it is a literal in boot-page.ts, deliberately outside every
+// plugin seam — see that file's shell self-sufficiency note). Everything else
+// (vendor chunking, React rejection, loader browserization) is the stock
+// config, imported so the two builds cannot drift. The brand marks are not
+// part of the shell: the dsh-client-ui-nousai-brand Client row renders them.
 
 import { fileURLToPath } from 'node:url'
 import { mergeConfig } from 'vite'
@@ -34,8 +33,6 @@ function nousaiBootWordmark(): Plugin {
 }
 
 const baseConfig = base as UserConfig
-const baseAlias = baseConfig.resolve?.alias
-if (!Array.isArray(baseAlias)) throw new Error('web-nousai: expected the stock config alias array')
 
 // The stock config's worker-preview surface is anchored on apps/web: its
 // rollup input names the stock index.html and preview bootstrap, and its
@@ -63,16 +60,6 @@ const merged: UserConfig = mergeConfig(
   {
     ...baseConfig,
     plugins: basePlugins,
-    resolve: {
-      // Vite's internal alias plugin runs before every user plugin, so the
-      // swap must live in this array, ahead of the stock entries. The brand
-      // module itself reaches the built ui-primitives library through a
-      // relative import, which no bare-name alias rewrites.
-      alias: [
-        { find: /^@deepseek-ai\/dsh-client-ui-primitives$/, replacement: here('./src/brand/ui-primitives-nousai.ts') },
-        ...baseAlias,
-      ],
-    },
   },
   {
     root: here('.'),

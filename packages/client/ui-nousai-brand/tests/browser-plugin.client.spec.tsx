@@ -5,7 +5,7 @@
  * winning priority, the shadowed occupant survives on the ledger and returns
  * when the plugin fiber is disposed (HMR safety), and the step component
  * completes the coordinator step exactly once without rendering chrome. The
- * brand components pass the host's mark size and class through and render the
+ * brand components pass the host's mark size through and render the
  * name without its leading mark. The node half stays inert.
  */
 import { Context } from '@deepseek-ai/cordis'
@@ -104,13 +104,13 @@ describe('ui-nousai-brand browser plugin', () => {
   })
 
   it('renders the host-sized mark and the name without its leading mark', () => {
-    // Unit builds resolve ui-primitives to the stock artwork; the NousAI shell
-    // build swaps in the NousAI marks behind the same props.
-    const mark = render(<NousAiBrandMark size={32} className="host-mark" />).container.querySelector('svg')
+    const mark = render(<NousAiBrandMark size={32} />).container.querySelector('svg')
     expect(mark?.getAttribute('width')).toBe('32')
-    expect(mark?.getAttribute('class')).toBe('host-mark')
+    // The node circles distinguish the NousAI mark from the stock fish.
+    expect(mark?.querySelectorAll('circle')).toHaveLength(4)
     const name = render(<NousAiBrandName />).container.querySelector('svg')
     expect(name?.getAttribute('viewBox')).toBe('26 0 156 24')
+    expect(name?.textContent).toBe('NousAI')
   })
 
   it('node half is a pure roster entry', () => {

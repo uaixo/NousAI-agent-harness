@@ -94,6 +94,8 @@ interface TrackedJob {
   state: ProducerState
   /** Terminal reason; a recorded kill reason is merged in at settlement. */
   detail: string | undefined
+  /** Exit code the producer reported at settlement. */
+  exitCode: number | undefined
   result: string | undefined
   startedAt: number
   finishedAt: number | undefined
@@ -169,17 +171,8 @@ export class LocalJobRegistry extends JobRegistry {
   private readonly pumpPollMs: number
   private store = new Map<JobId, TrackedJob>()
   /**
-   * Controllers and scoped subscriptions layered by the scope that registered
-   * them, in the tools-registry shape: a contribution files into its
-   * registering context's scope, and a read unions the global layer with the
-   * owner's scope chain.
-   *
-   * The registry is one process-wide instance serving every composition, so a
-   * flat table would answer a per-owner question process-wide: one preset's
-   * job controls would hold `start()` open for an agent whose own composition
-   * loads none, and one settlement would reach every preset's notice listener.
-   * Layers make both reads owner-relative. Nothing derives a cache from a
-   * layer, so change notification is a no-op.
+   * Combine global contributions with the owner's scope chain. A different preset's controller must
+   * neither keep this owner's start pending nor receive its settlements.
    */
   private readonly layers = new ScopedLayers<JobLayer>(() => new JobLayer(), () => {})
   private readonly hub: JobEventHub
@@ -268,6 +261,7 @@ export class LocalJobRegistry extends JobRegistry {
       resultDelivered: false,
       state,
       detail: undefined,
+      exitCode: undefined,
       result: undefined,
       startedAt: Date.now(),
       finishedAt: undefined,
@@ -438,6 +432,7 @@ export class LocalJobRegistry extends JobRegistry {
       status: job.status,
       ...job.state.progress !== undefined ? { progress: job.state.progress } : {},
       ...job.detail !== undefined ? { detail: job.detail } : {},
+      ...job.exitCode !== undefined ? { exitCode: job.exitCode } : {},
       startedAt: job.startedAt,
       ...job.finishedAt !== undefined ? { finishedAt: job.finishedAt } : {},
       output: {
@@ -627,6 +622,7 @@ export class LocalJobRegistry extends JobRegistry {
       job.detail = outcome.detail
     }
     job.state.progress = undefined
+    job.exitCode = outcome.exitCode
     job.result = outcome.result
     job.finishedAt = Date.now()
     this.recordSessionEvent(job, {

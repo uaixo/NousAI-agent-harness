@@ -1,7 +1,8 @@
 /**
  * NousAI web application entry: thin bootstrap over the shell library,
  * identical to the stock apps/web entry — the NousAI identity lives in this
- * app's index.html, public assets, and the vite-level brand module swap.
+ * app's index.html, public assets, and the vite-level boot wordmark swap; the
+ * brand marks come from the dsh-client-ui-nousai-brand Client row.
  */
 import { AppWebEntry } from '@deepseek-ai/dsh-client-web'
 

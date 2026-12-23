@@ -43,10 +43,9 @@
     webShell: apps/web-nousai
 
 - insert:
-    # NousAI web glue: serves the NousAI shell dist (NousAI marks as the
-    # ui-primitives platform module, page title, favicon, PWA manifest, boot
-    # wordmark), provides the webApp service, and registers the NousAI-worded
-    # bash runtime variable.
+    # NousAI web glue: serves the NousAI shell dist (page title, favicon, PWA
+    # manifest, boot wordmark), provides the webApp service, and registers the
+    # NousAI-worded bash runtime variable.
     - id: nousai-web-runtime
       name: '@deepseek-ai/dsh-nousai-web-app'
       inject: [webStartup]

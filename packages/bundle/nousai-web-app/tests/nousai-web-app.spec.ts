@@ -55,7 +55,7 @@ function fakeHttpServer(): { server: WebServer; seat: () => unknown } {
 
 /** A fake Loader whose settlement the test controls (entry URL publication waits on it). */
 function provideLoader(ctx: Context, settle: () => Promise<void> = async () => {}): void {
-  ctx.provide('loader', { await: settle, entries: () => [] } as never)
+  ctx.provide('loader', { await: settle, entries: () => [], root: { data: [] } } as never)
 }
 
 /** An entry-URL provider issuing deterministic process-token URLs, standing in for the authentication provider. */

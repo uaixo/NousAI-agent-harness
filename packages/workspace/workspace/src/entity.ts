@@ -29,7 +29,8 @@ export class WorkspaceMoveInvalidError extends Error {
 /**
  * The registry-owned machinery an entity mutates through. Entities never see
  * the registry itself — only the open table, the canonical session-path
- * index backing the `sessionIds` projection, and attach-time header reads.
+ * index backing the `sessionIds` projection, its header index, and
+ * attach-time header reads.
  */
 export interface WorkspaceEntityHost {
   /**
@@ -54,6 +55,13 @@ export interface WorkspaceEntityHost {
    * no session with this id.
    */
   readSessionHeader(id: SessionId): Promise<SessionHeader>
+
+  /**
+   * Read the indexed header of a session that {@link candidateMatches} accepted.
+   * @param id - Session currently returned by `sessionIds`.
+   * @returns the immutable indexed header.
+   */
+  sessionHeader(id: SessionId): SessionHeader
 
   /**
    * Publish a successfully validated canonical cwd to the projection index.
@@ -101,6 +109,11 @@ export class WorkspaceEntity implements Workspace {
 
   get sessionIds(): readonly SessionId[] {
     return this.record.sessionIds.filter(id => this.host.candidateMatches(id, this.record.path))
+  }
+
+  /** Reads the registry's startup and attach-time header index without persistence I/O. */
+  getSessionHeaders(): readonly SessionHeader[] {
+    return this.sessionIds.map(id => this.host.sessionHeader(id))
   }
 
   async setTitle(title: string): Promise<void> {
@@ -189,16 +202,8 @@ export class WorkspaceEntity implements Workspace {
   }
 
   /**
-   * The single write path: run `fn` on the domain write chain via
-   * `table.update`, stamping `updatedAt` and pruning candidates that no
-   * longer pass the candidate membership check, then swap the
-   * snapshot.
-   *
-   * `fn` sees the value current at its chain slot, so membership decisions
-   * (attach/detach idempotence) are race-free against queued writes; a fn
-   * signalling no change by returning `current` verbatim aborts the slot
-   * through the sentinel when pruning also finds nothing, so a no-op neither
-   * rewrites the medium nor emits a change event.
+   * Decide membership against the value current in the serialized update. Returning the same value
+   * skips storage and notification only when pruning also leaves it unchanged.
    */
   private async mutate(fn: (record: WorkspaceRecord) => WorkspaceRecord): Promise<void> {
     let next: WorkspaceRecord
