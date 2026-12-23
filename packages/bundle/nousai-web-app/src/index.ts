@@ -72,7 +72,7 @@ function resolveDistIndex(): string {
     return join(dirname(require.resolve('@deepseek-ai/dsh-web-frontend-nousai/package.json')), 'dist', 'index.html')
   } catch {
     /* v8 ignore next 2 -- reachable only when the NousAI frontend package is absent from the checkout */
-    throw new Error('nousai-web-app: @deepseek-ai/dsh-web-frontend-nousai is not resolvable from this composition')
+    throw /* plain-error: a broken installation, reported at boot */ new Error('nousai-web-app: @deepseek-ai/dsh-web-frontend-nousai is not resolvable from this composition')
   }
 }
 

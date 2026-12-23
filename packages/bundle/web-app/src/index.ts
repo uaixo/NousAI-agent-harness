@@ -212,7 +212,7 @@ export function applyWebRuntime(ctx: Context, config: Config, identity: WebRunti
   const publicUrl = config.publicUrl ?? undefined
   const boundHost = ctx.webServer.host
   if (publicUrl === undefined && bindUrlHost(boundHost) === undefined) {
-    throw new Error(
+    throw /* plain-error: a launch configuration error, reported at boot */ new Error(
       `${identity.pluginName}: bind address ${JSON.stringify(boundHost)} carries an interface zone id, which no URL can express;`
       + ' pass --public-url with the root browsers actually reach it through',
     )
