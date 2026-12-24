@@ -16,6 +16,8 @@ The rebrand is one installable patch-layer bundle, `@deepseek-ai/dsh-nousai-web-
 - **Onboarding shadow.** `@deepseek-ai/dsh-client-ui-nousai-brand` shadows the `settings.onboarding` cell id `welcome-notice` at priority −1 with an immediately-completing step: the deployment ships no DeepSeek-branded testing notice, and the stock entry returns if the plugin unloads.
 - **Model-facing identity.** The patch restates the `system-prompt` row with `includeHarnessIdentity: false` and a NousAI persona prefix (the stock row carries no persona suffix: the working directory reaches the model through runtime context), restates the `harness-dev-context` row with NousAI product-wording config for the `harness:source` / `app:web-surface` sections and their runtime-context lines, and the glue registers a NousAI-worded `DSH_WEB_URL` description.
 
+The patch also disables the stock `product-analytics` row and its exporter. Upstream reports Web interactions to the DeepSeek collector by default; the owner of this deployment chose not to send them. Session uploads on explicit feedback are unaffected.
+
 Product-vs-vendor is the scope rule: strings naming the model vendor's API are not product branding and are untouched.
 
 ## Alternatives considered

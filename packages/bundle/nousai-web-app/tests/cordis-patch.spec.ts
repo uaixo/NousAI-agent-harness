@@ -1,10 +1,11 @@
-/** The NousAI bundle's declared profile patch, rendered through the system-prompt row it restates. */
+/** The NousAI bundle's declared profile patch: the persona it renders and the stock rows it turns off. */
 
 import { readFileSync } from 'node:fs'
+import { createRequire } from 'node:module'
 import { fileURLToPath } from 'node:url'
 import { describe, expect, it } from 'vitest'
 import { Context } from '@deepseek-ai/cordis'
-import { parseEntryYaml } from '@deepseek-ai/cordis-plugin-include'
+import { applyEntryPatches, parseEntryYaml, type PatchOptions } from '@deepseek-ai/cordis-plugin-include'
 import PersistedSessionDataService from '@deepseek-ai/dsh-session-data-persisted'
 import SessionProjectionRegistry from '@deepseek-ai/dsh-session-projection'
 import SystemPrompt, { renderPrompt } from '@deepseek-ai/dsh-system-prompt'
@@ -29,5 +30,16 @@ describe('nousai-web-app bundle patch', () => {
     } finally {
       await ctx.fiber.dispose()
     }
+  })
+
+  it('turns off the product analytics the stock Web layer mounts', () => {
+    const load = (file: string) => parseEntryYaml(readFileSync(file, 'utf8')) as PatchOptions[]
+    const web = load(createRequire(import.meta.url).resolve('@deepseek-ai/dsh-web-app/cordis.patch.yml'))
+    const nousai = load(fileURLToPath(new URL('../cordis.patch.yml', import.meta.url)))
+    const state = (patches: PatchOptions[]) => applyEntryPatches([], patches).data
+      .filter(row => row.id === 'desktop-product-telemetry' || row.id === 'product-analytics')
+      .map(row => [row.id, row.disabled === true])
+    expect(state(web)).toEqual([['desktop-product-telemetry', false], ['product-analytics', false]])
+    expect(state([...web, ...nousai])).toEqual([['desktop-product-telemetry', true], ['product-analytics', true]])
   })
 })

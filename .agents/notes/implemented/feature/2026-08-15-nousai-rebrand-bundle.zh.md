@@ -16,6 +16,8 @@ Status: implemented
 - **引导遮蔽。** `@deepseek-ai/dsh-client-ui-nousai-brand` 以优先级 −1 遮蔽 `settings.onboarding` 单元 id `welcome-notice`，替换为立即完成的步骤：该部署不出货 DeepSeek 品牌的内测须知，插件卸载时原条目自动回归。
 - **模型可见身份。** 补丁以 `includeHarnessIdentity: false` 与 NousAI 角色设定前缀重述 `system-prompt` 行（原生行不带角色设定后缀：工作目录经由运行时上下文到达模型）；以 NousAI 产品措辞配置重述 `harness-dev-context` 行，用于 `harness:source` / `app:web-surface` 段及其运行时上下文行；胶水注册 NousAI 措辞的 `DSH_WEB_URL` 描述。
 
+补丁还停用原生 `product-analytics` 行及其导出器。上游默认把 Web 交互上报到 DeepSeek 采集器；本部署的所有者选择不发送。显式反馈时的会话上传不受影响。
+
 产品与供应商之分是范围规则：点名模型供应商 API 的字符串不是产品品牌，保持不动。
 
 ## Alternatives considered
