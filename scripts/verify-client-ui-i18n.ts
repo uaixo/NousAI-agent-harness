@@ -42,6 +42,8 @@ const IMMUTABLE_LANGUAGE_TOKENS = new Set([
   'KB',
   'M',
   'MB',
+  // The NousAI product name, drawn as text in the fork's wordmark artwork.
+  'NousAI',
   'Symbol',
   'false',
   'function()',

@@ -24,6 +24,17 @@
 - id: ui-brand-official
   disabled: true
 
+# The stock Web layer reports interface interactions and the host environment to
+# the DeepSeek collector by default. This layer mounts neither the analytics
+# intake nor its exporter; the exporter's row id says "desktop" but it also
+# serves the web profile. Session uploads on explicit feedback are a separate
+# row and stay as the base layer sets them.
+- id: desktop-product-telemetry
+  disabled: true
+
+- id: product-analytics
+  disabled: true
+
 # Restates the web-app persona with the NousAI product name and removes the
 # fixed "powered by DeepSeek Harness" identity opener; the NousAI identity
 # rides the persona prefix itself.
@@ -43,10 +54,9 @@
     webShell: apps/web-nousai
 
 - insert:
-    # NousAI web glue: serves the NousAI shell dist (NousAI marks as the
-    # ui-primitives platform module, page title, favicon, PWA manifest, boot
-    # wordmark), provides the webApp service, and registers the NousAI-worded
-    # bash runtime variable.
+    # NousAI web glue: serves the NousAI shell dist (page title, favicon, PWA
+    # manifest, boot wordmark), provides the webApp service, and registers the
+    # NousAI-worded bash runtime variable.
     - id: nousai-web-runtime
       name: '@deepseek-ai/dsh-nousai-web-app'
       inject: [webStartup]

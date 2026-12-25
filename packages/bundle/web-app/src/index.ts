@@ -1,14 +1,7 @@
 /**
- * @deepseek-ai/dsh-web-app — the browser-surface bundle's runtime glue plugin
- * plus the bundle patch (`cordis.patch.yml`, declared by the `dsh.bundle.patch`
- * manifest field). The plugin owns the browser-surface glue: it resolves
- * the built frontend dist (workspace knowledge of this bundle, never user
- * config), mounts the `frontend-static` fallback owner over it, registers the
- * bash-visible web runtime variable, the entry URL lines, and the
- * default-browser handoff, and provides the `webApp` service. An advertised
- * `publicUrl` replaces the published bind-address URL. Non-loopback
- * HTTP binds trigger an exposure warning. App command-line values arrive
- * through the `webStartup` service expressions in the bundle patch.
+ * Mounts the Web frontend and announces its entry URL. A configured publicUrl replaces the bind address in
+ * announcements. Warn on non-loopback HTTP exposure.
+ * @see [Listening, trust, and public deployments](../README.md#listening-trust-and-public-deployments)
  * @module @deepseek-ai/dsh-web-app
  */
 
@@ -219,7 +212,7 @@ export function applyWebRuntime(ctx: Context, config: Config, identity: WebRunti
   const publicUrl = config.publicUrl ?? undefined
   const boundHost = ctx.webServer.host
   if (publicUrl === undefined && bindUrlHost(boundHost) === undefined) {
-    throw new Error(
+    throw /* plain-error: a launch configuration error, reported at boot */ new Error(
       `${identity.pluginName}: bind address ${JSON.stringify(boundHost)} carries an interface zone id, which no URL can express;`
       + ' pass --public-url with the root browsers actually reach it through',
     )

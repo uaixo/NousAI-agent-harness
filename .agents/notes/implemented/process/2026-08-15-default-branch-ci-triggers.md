@@ -12,13 +12,13 @@ Actions cache scoping sharpens the failure. `wine-apt-cache` and `serial-linux` 
 
 ## Decision
 
-Every push-triggered workflow triggers on `branches: [main]`, and the four `ci-master.yml` job guards compare `github.ref` against `refs/heads/main`.
+Every push-triggered workflow triggers on `branches: [main]`, and the job guards in `ci-master.yml` and the workflows it calls (`ci.yml`, `ci-windows.yml`, `ci-python.yml`) compare `github.ref` against `refs/heads/main`. `ci-standby.yml` keeps upstream's `refs/heads/master` guard: its scheduled drills need upstream's self-hosted pools, so on this fork they skip.
 
 The trigger change and the rename shipped as separate steps. Both names were listed on all seven triggers and accepted by all three guards until `main` became the default branch, which made the two events independent: the push lane covered whichever branch was default at any moment, in either order, with no window where nothing ran. `master` left the triggers and guards once the flip completed.
 
 Comments that named `master` as the branch now name the default branch, because the branch name was never the operative fact — cache scope, merge cadence, and standby-drill frequency all follow whichever branch is default.
 
-Jobs that act with upstream-owned inputs run only upstream, guarded by `github.repository == 'deepseek-harness/deepseek-harness'`: the issue lifecycle and issue policy automations, the Cloudflare Pages preview (upstream's deployment secrets), and the weighted-approval status publisher (upstream's reviewer weights). The release workflows' self-hosted `runs-on` expressions already carry that guard and keep upstream's `refs/heads/master` literal behind it. On this fork these jobs skip instead of failing or publishing a permanently unmet status.
+Jobs that act with upstream-owned inputs run only upstream, guarded by `github.repository == 'deepseek-harness/deepseek-harness'`: the issue lifecycle and issue policy automations, the Cloudflare Pages preview (upstream's deployment secrets), the weighted-approval delegation job (upstream's approval App and reviewer weights), the review workbench (upstream's App and pilot pull request), the plugin-compatibility analysis and publisher (the upstream organization's check action and runners), and the stale pull-request reminder, which closes inactive pull requests under upstream's review policy. The release workflows' self-hosted `runs-on` expressions already carry that guard and keep upstream's `refs/heads/master` literal behind it. On this fork these jobs skip instead of failing or publishing a permanently unmet status.
 
 ## Alternatives considered
 

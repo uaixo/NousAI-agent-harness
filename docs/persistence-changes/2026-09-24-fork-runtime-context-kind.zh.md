@@ -27,20 +27,20 @@ id: 2026-09-24-fork-runtime-context-kind
 baseline: false
 changes:
   - root: "event:agent/inbox/spliced"
-    previous: "2026-11-05-timeline-priority-notice"
-    after: "c0b5cca049ea3d67d1fa6e8160e50113bacb5b57681445505cffc981d1fa3c82"
+    previous: "2026-11-25-latest-reminder-source"
+    after: "82c96c388a7ae80b2600734e870c8b972ff5aff7801c7af8f89ded37158e69dc"
     decision: same-version
   - root: "event:developer/message"
-    previous: "2026-11-05-timeline-priority-notice"
-    after: "ba2dd4062282b9512374faa497d85849265b3d0fb392d7d0df9e69572307750b"
+    previous: "2026-11-25-latest-reminder-source"
+    after: "4ea374bd218a80818bcffe99037316c3e3feb0e484d5de21ce1fc5ea307dbed4"
     decision: same-version
   - root: "event:session/title-llm-request"
-    previous: "2026-11-05-timeline-priority-notice"
-    after: "9f2dd4b4d69d80db8990c382748cf904ea17e48bde27b8d2b25fd83da8eb867a"
+    previous: "2026-11-25-latest-reminder-source"
+    after: "ed416b7af3334eec23dd299d2ba5389d0a990a1694e35d24f3e4d1cf8c6bb8b6"
     decision: same-version
   - root: "event:user/message"
-    previous: "2026-11-05-timeline-priority-notice"
-    after: "fdfa774fccfc91eece8c786e3ac20e416ac7df14903dab99751787dc80ee8a91"
+    previous: "2026-11-25-latest-reminder-source"
+    after: "fb659d4ea2ec040e7a7b72c5589d0fa41c38ab2ed09e81e862ccd6d289266036"
     decision: same-version
 ```
 
